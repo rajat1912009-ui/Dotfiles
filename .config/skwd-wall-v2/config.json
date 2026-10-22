@@ -9,12 +9,12 @@
       "flipEffect": "Ignite",
       "hexParallax": true,
       "hexShape": "hexagon",
-      "lastAppliedKey": "static:misc/csm.jpg",
+      "lastAppliedKey": "static:wallhaven-2127y9.jpg",
       "lastBrowsePosition": {
-        "anchor": "static:misc/csm.jpg",
-        "camera": 17064.0,
+        "anchor": "video:games/WuWa/yang yang.mp4",
+        "camera": 8640.0,
         "layout": "330bdfd1b1fb9a22",
-        "selection": "static:misc/csm.jpg"
+        "selection": "static:wallhaven-2127y9.jpg"
       },
       "presets": {
         "hex": [
