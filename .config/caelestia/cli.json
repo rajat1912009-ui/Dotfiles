@@ -1,8 +1,11 @@
 {
   "record": {
     "extraArgs": [
-      "-k", "hevc",
-      "-q", "high"
+      "-k", "h264",
+      "-c", "mp4",
+      "-q", "very_high",
+      "-fm", "vfr",
+      "-ac", "aac"
     ]
   }
 }
