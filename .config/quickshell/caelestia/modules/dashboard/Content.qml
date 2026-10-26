@@ -52,12 +52,6 @@ Item {
                 enabled: Config.dashboard.showWeather
             },
             {
-                component: terminalComponent,
-                iconName: "terminal",
-                text: qsTr("Terminal"),
-                enabled: Config.dashboard.showTerminal
-            },
-            {
                 component: localSendComponent,
                 iconName: "wifi_tethering",
                 text: Tr.tr("LocalSend"),
