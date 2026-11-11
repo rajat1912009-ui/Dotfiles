@@ -1,4 +1,13 @@
 {
+    "ai": {
+        "activeProvider": "ollama",
+        "defaultOllamaModel": "phi3",
+        "recentModels": [
+            "ollama|phi3",
+            "ollama|llama3",
+            "ollama|mistral"
+        ]
+    },
     "appearance": {
         "islands": false,
         "transparency": {
@@ -6,7 +15,7 @@
         }
     },
     "background": {
-        "videoWallpaperPaused": false,
+        "videoWallpaperPaused": true,
         "wallpaperEnabled": false
     },
     "bar": {
@@ -30,6 +39,10 @@
                 {
                     "enabled": false,
                     "id": "tray"
+                },
+                {
+                    "enabled": false,
+                    "id": "github"
                 }
             ],
             "end": [
@@ -52,6 +65,10 @@
                 {
                     "enabled": true,
                     "id": "power"
+                },
+                {
+                    "enabled": true,
+                    "id": "github"
                 }
             ],
             "start": [
@@ -69,9 +86,51 @@
                 }
             ]
         },
+        "github": {
+            "background": true,
+            "recolourIcons": true
+        },
         "persistent": true,
         "position": "bottom",
         "showOnHover": false,
+        "statusIcons": [
+            {
+                "enabled": true,
+                "id": "lockStatus"
+            },
+            {
+                "enabled": false,
+                "id": "audio"
+            },
+            {
+                "enabled": false,
+                "id": "microphone"
+            },
+            {
+                "enabled": false,
+                "id": "kbLayout"
+            },
+            {
+                "enabled": true,
+                "id": "network"
+            },
+            {
+                "enabled": true,
+                "id": "bluetooth"
+            },
+            {
+                "enabled": true,
+                "id": "battery"
+            },
+            {
+                "enabled": false,
+                "id": "peripheralBattery"
+            },
+            {
+                "enabled": true,
+                "id": "notifications"
+            }
+        ],
         "tray": {
             "background": false,
             "compact": true,
@@ -286,7 +345,6 @@
         ],
         "hiddenApps": [
             "com.system76.CosmicFiles",
-            "libreoffice-writer",
             "onboard",
             "yazi",
             "xfce4-about",
@@ -298,7 +356,6 @@
             "btop",
             "thunar-bulk-rename",
             "cmake-gui",
-            "firefox",
             "foot",
             "footclient",
             "foot-server",
@@ -341,7 +398,15 @@
         "smartScheme": true,
         "weatherUnits": "Celsius"
     },
+    "shimeji": {
+        "count": 2
+    },
     "utilities": {
+        "gameMode": {
+            "autoEnableRegexes": [
+                "org.vinegarhq.sober"
+            ]
+        },
         "toasts": {
             "capsLockChanged": false,
             "numLockChanged": false,
