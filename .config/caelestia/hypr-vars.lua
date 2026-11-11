@@ -9,9 +9,12 @@ return {
     blurEnabled                = false,
     blurPopups                 = false,
 
-    -- Gaps
-    workspaceGaps              = 10,
+    -- Shadow
+    shadowRenderPower          = 4,
 
     -- Misc
     cursorSize                 = 24,
+
+    -- Special workspaces toggles
+    kbCommunicationWs          = "SUPER + Y",
 }
