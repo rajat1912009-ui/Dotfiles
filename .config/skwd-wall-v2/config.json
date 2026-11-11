@@ -2,19 +2,21 @@
   "components": {
     "wallpaperSelector": {
       "activePreset": {
-        "hex": "Style 1"
+        "hex": "Style 1",
+        "slices": "Style 1"
       },
       "displayMode": "hex",
       "enabled": true,
+      "expandedWidth": 500,
       "flipEffect": "Ignite",
       "hexParallax": true,
       "hexShape": "hexagon",
-      "lastAppliedKey": "static:wallhaven-2127y9.jpg",
+      "lastAppliedKey": "static:wallhaven-k8dooq.jpg",
       "lastBrowsePosition": {
-        "anchor": "video:games/WuWa/yang yang.mp4",
-        "camera": 8640.0,
-        "layout": "330bdfd1b1fb9a22",
-        "selection": "static:wallhaven-2127y9.jpg"
+        "anchor": "static:wallhaven-k8dooq.jpg",
+        "camera": 11880.0,
+        "layout": "f00ac66003335b20",
+        "selection": "static:wallhaven-k8dooq.jpg"
       },
       "presets": {
         "hex": [
@@ -51,9 +53,36 @@
               "hexTwist": 0.0
             }
           }
+        ],
+        "slices": [
+          {
+            "name": "Style 1",
+            "params": {
+              "cornerBL": 16.0,
+              "cornerBR": 16.0,
+              "cornerTL": 16.0,
+              "cornerTR": 16.0,
+              "expandedWidth": 500.0,
+              "roundCorners": false,
+              "skewOffset": 35.0,
+              "sliceEdgeTilt": 0.0,
+              "sliceHeight": 600.0,
+              "sliceParallax": false,
+              "sliceShadows": true,
+              "sliceSpacing": 0.0,
+              "sliceStageX": 0.0,
+              "sliceStageY": 0.0,
+              "sliceWidth": 135.0,
+              "sliceWobble": false,
+              "sliceWobbleStrength": 100.0,
+              "visibleCount": 20
+            }
+          }
         ]
       },
-      "startPosition": "browsing"
+      "sliceHeight": 600,
+      "startPosition": "browsing",
+      "visibleCount": 20
     }
   },
   "defaultMatugenConfig": "~/.config/skwd-wall-v2/matugen/caelestia.toml",
