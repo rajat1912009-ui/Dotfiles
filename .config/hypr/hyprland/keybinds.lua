@@ -280,9 +280,9 @@ create_bind("SUPER + ALT + I", hl.dsp.exec_cmd("/home/ciel/.config/hypr/launch_w
 create_bind("SUPER + ALT + O", hl.dsp.exec_cmd("/home/ciel/.config/hypr/launch_workspace2.fish"))
 create_bind("ALT + SPACE", hl.dsp.exec_cmd("skwd-wall-v2"))
 create_bind("SUPER + ALT + M", hl.dsp.exec_cmd("/usr/lib/jvm/java-21-openjdk/bin/java -jar /home/ciel/.local/share/sklauncher/sklauncher.jar"))
-
+create_bind("SUPER + D", hl.dsp.exec_cmd("hyprctl kill"))
 
 -- Toggles the entire app lifecycle on one keybind
 create_bind("CTRL + SUPER + ALT + P", hl.dsp.exec_cmd("pkill -x waifuland || /home/ciel/waifuland/./build/bin/waifuland --models_dir /home/ciel/waifuland/models"), "Toggle Waifuland Process On/Off")
-
-
+create_bind("SUPER + ALT + B", hl.dsp.exec_cmd("/home/ciel/.local/bin/battle-toggle"))
+create_bind("SUPER + ALT + END", hl.dsp.exec_cmd("shutdown -h now"))
