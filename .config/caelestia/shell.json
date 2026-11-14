@@ -15,7 +15,15 @@
         }
     },
     "background": {
-        "videoWallpaperPaused": true,
+        "desktopClock": {
+            "enabled": true
+        },
+        "videoWallpaperPaused": false,
+        "visualiser": {
+            "autoHide": true,
+            "enabled": true,
+            "renderer": "cpu"
+        },
         "wallpaperEnabled": false
     },
     "bar": {
@@ -337,7 +345,6 @@
         ],
         "enableDangerousActions": true,
         "favouriteApps": [
-            "sung",
             "com.ktechpit.whatsie",
             "sober",
             "kitty",
@@ -383,7 +390,15 @@
             "org.pulseaudio.pavucontrol",
             "xgps",
             "xgpsspeed",
-            "org.zealdocs.zeal"
+            "org.zealdocs.zeal",
+            "uuctl",
+            "hu.irl.cameractrls",
+            "org.kde.drkonqi.coredump.gui",
+            "org.kde.plasma.emojier",
+            "kdesystemsettings",
+            "org.kde.kmenuedit",
+            "org.kde.plasma-welcome",
+            "vim"
         ],
         "useFuzzy": {
             "actions": true,
@@ -392,8 +407,11 @@
         }
     },
     "services": {
+        "arpcCaelestiaInfo": true,
+        "arpcEnabled": true,
+        "arpcSteamAutoDetect": true,
         "dataUnits": "Decimal",
-        "defaultPlayer": "Sung",
+        "defaultPlayer": "Mozilla zen",
         "pipPaused": false,
         "smartScheme": true,
         "weatherUnits": "Celsius"

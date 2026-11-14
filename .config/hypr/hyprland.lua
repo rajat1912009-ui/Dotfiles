@@ -58,6 +58,13 @@ hl.monitor({
     scale    = 1,
 })
 
+-- Startup
+hl.on("hyprland.start", function()
+    hl.exec_cmd("hyprpm reload")
+end)
+
+
+
 -- Configs
 require("hyprland.env")
 require("hyprland.general")

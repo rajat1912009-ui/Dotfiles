@@ -9,7 +9,7 @@ return {
     gestureFingersMore         = 4,
 
     -- Blur
-    blurEnabled                = true,
+    blurEnabled                = false,
     blurSpecialWs              = true,
     blurPopups                 = false,
     blurSize                   = 1,
@@ -26,12 +26,13 @@ return {
     windowGapsOut              = 5,
 
     -- Window styling
-    windowOpacity              = 1,
+    windowOpacity              = 0.95,
     windowRounding             = 22,
     windowBorderSize           = 1,
 
     -- Misc
-    cursorTheme                = "Adwaita",
+    cursorTheme                = "Sweet-cursors-hyprcursor",
+    cursorSize                 = 24,
 
     -- Window Action
     kbPinWindow                = "SUPER + P",

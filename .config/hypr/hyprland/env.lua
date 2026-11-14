@@ -4,8 +4,13 @@ local vars = require("variables")
 hl.env("QT_QPA_PLATFORMTHEME", "qtengine")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
 hl.env("QT_AUTO_SCREEN_SCALE_FACTOR", "1")
+
+-- cursorTheme
 hl.env("XCURSOR_THEME", vars.cursorTheme)
 hl.env("XCURSOR_SIZE", vars.cursorSize)
+hl.env("HYPRCURSOR_THEME", vars.cursorTheme)
+hl.env("HYPRCURSOR_SIZE", vars.cursorSize)
+
 
 -- Toolkit backends
 hl.env("GDK_BACKEND", "wayland,x11")
