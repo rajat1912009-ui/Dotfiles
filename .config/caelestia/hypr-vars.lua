@@ -32,7 +32,7 @@ return {
 
     -- Misc
     cursorTheme                = "Sweet-cursors-hyprcursor",
-    cursorSize                 = 24,
+    cursorSize                 = 32,
 
     -- Window Action
     kbPinWindow                = "SUPER + P",

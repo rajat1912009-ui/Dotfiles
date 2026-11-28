@@ -11,7 +11,7 @@ if hl.plugin.dynamic_cursors then
 -- Set mode here
                 mode = "rotate",
 --threshold of activation, dont change
-                threshold = 2,
+                threshold = 6,
 
 
 -- Rotate mode config
@@ -35,7 +35,7 @@ if hl.plugin.dynamic_cursors then
 --shake mode config
                 shake = {
                     enabled = true,
-                    threshold = 5.0,
+                    threshold = 10.0,
                     base = 4.0,
                     speed = 4.0,
                     influence = 0.0,

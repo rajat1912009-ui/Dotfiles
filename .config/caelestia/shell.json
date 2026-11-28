@@ -2,6 +2,8 @@
     "ai": {
         "activeProvider": "ollama",
         "defaultOllamaModel": "phi3",
+        "enableCelestialMode": false,
+        "enableOllama": true,
         "recentModels": [
             "ollama|phi3",
             "ollama|llama3",
@@ -16,7 +18,23 @@
     },
     "background": {
         "desktopClock": {
-            "enabled": true
+            "background": {
+                "enabled": true,
+                "opacity": 0.21241776315789468
+            },
+            "enabled": true,
+            "invertColors": false,
+            "position": "top-right",
+            "scale": 1.186048005756579,
+            "shadow": {
+                "blur": 2,
+                "enabled": true,
+                "opacity": 1
+            }
+        },
+        "desktopLyrics": {
+            "enabled": true,
+            "overlay": true
         },
         "videoWallpaperPaused": false,
         "visualiser": {
@@ -27,7 +45,13 @@
         "wallpaperEnabled": false
     },
     "bar": {
+        "clock": {
+            "background": true,
+            "showDate": true,
+            "showSeconds": true
+        },
         "dock": {
+            "monitorCenter": true,
             "recolourIcons": false
         },
         "entries": {
@@ -38,11 +62,11 @@
                 },
                 {
                     "enabled": false,
-                    "id": "logo"
+                    "id": "spacer"
                 },
                 {
                     "enabled": false,
-                    "id": "spacer"
+                    "id": "logo"
                 },
                 {
                     "enabled": false,
@@ -73,10 +97,6 @@
                 {
                     "enabled": true,
                     "id": "power"
-                },
-                {
-                    "enabled": true,
-                    "id": "github"
                 }
             ],
             "start": [
@@ -89,8 +109,20 @@
                     "id": "workspaces"
                 },
                 {
-                    "enabled": false,
+                    "enabled": true,
                     "id": "activeWindow"
+                },
+                {
+                    "enabled": true,
+                    "id": "github"
+                },
+                {
+                    "enabled": false,
+                    "id": "spacer"
+                },
+                {
+                    "enabled": false,
+                    "id": "spotify"
                 }
             ]
         },
@@ -141,7 +173,7 @@
         ],
         "tray": {
             "background": false,
-            "compact": true,
+            "compact": false,
             "recolour": false
         }
     },
