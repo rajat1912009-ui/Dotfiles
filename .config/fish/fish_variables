@@ -1,5 +1,6 @@
 # This file contains fish universal variable definitions.
 # VERSION: 3.0
 SETUVAR --export QS_WALLPAPER_DIR:/home/ciel/Pictures/Wallpapers
-SETUVAR __skwd_theme_revision:on\x1e916\x2e3
+SETUVAR --export URIEL_REPO:/home/ciel/Uriel
+SETUVAR __skwd_theme_revision:on\x1e963\x2e1
 SETUVAR fish_user_paths:/home/ciel/\x2elocal/bin
