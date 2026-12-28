@@ -64,3 +64,9 @@ hl.bind("ALT + ALT_L", stop, { release = true })
 
 -- Stop when SUPER is released
 --hl.bind("SUPER + SUPER_L", stop, { release = true })
+
+-- >>> URIEL:HYPRLAND:KEYBIND:test >>>
+-- Name: uriel start
+hl.bind("ALT + 2 + 3", hl.dsp.exec_cmd("uriel start default"))
+-- <<< URIEL:HYPRLAND:KEYBIND:test <<<
+

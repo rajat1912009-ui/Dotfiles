@@ -1,0 +1,280 @@
+{
+  "Normal": {
+    "fg": "#f0e0d0",
+    "bg": "#1e1205"
+  },
+  "NormalNC": {
+    "fg": "#f0e0d0",
+    "bg": "#1e1205"
+  },
+  "NormalFloat": {
+    "fg": "#f0e0d0",
+    "bg": "#503415"
+  },
+  "Pmenu": {
+    "fg": "#f0e0d0",
+    "bg": "#503415"
+  },
+  "FloatBorder": {
+    "fg": "#cf8e4a"
+  },
+  "WinSeparator": {
+    "fg": "#cf8e4a"
+  },
+  "Comment": {
+    "fg": "#d9c3ab",
+    "italic": true
+  },
+  "Constant": {
+    "fg": "#f1c075"
+  },
+  "Number": {
+    "fg": "#f1c075"
+  },
+  "Boolean": {
+    "fg": "#f1c075"
+  },
+  "Float": {
+    "fg": "#f1c075"
+  },
+  "String": {
+    "fg": "#8fffbe"
+  },
+  "Character": {
+    "fg": "#8fffbe"
+  },
+  "Identifier": {
+    "fg": "#f0e0d0"
+  },
+  "Function": {
+    "fg": "#cdbdff"
+  },
+  "Statement": {
+    "fg": "#cdbdff"
+  },
+  "Conditional": {
+    "fg": "#cdbdff"
+  },
+  "Repeat": {
+    "fg": "#cdbdff"
+  },
+  "Keyword": {
+    "fg": "#cdbdff"
+  },
+  "Exception": {
+    "fg": "#cdbdff"
+  },
+  "PreProc": {
+    "fg": "#d2c78f"
+  },
+  "Include": {
+    "fg": "#d2c78f"
+  },
+  "Define": {
+    "fg": "#d2c78f"
+  },
+  "Macro": {
+    "fg": "#d2c78f"
+  },
+  "PreCondit": {
+    "fg": "#d2c78f"
+  },
+  "Type": {
+    "fg": "#d2c78f"
+  },
+  "StorageClass": {
+    "fg": "#d2c78f"
+  },
+  "Structure": {
+    "fg": "#d2c78f"
+  },
+  "Typedef": {
+    "fg": "#d2c78f"
+  },
+  "Special": {
+    "fg": "#f1c075"
+  },
+  "SpecialChar": {
+    "fg": "#f1c075"
+  },
+  "Tag": {
+    "fg": "#f1c075"
+  },
+  "Delimiter": {
+    "fg": "#f1c075"
+  },
+  "Debug": {
+    "fg": "#f1c075"
+  },
+  "Operator": {
+    "fg": "#d9c3ab"
+  },
+  "Error": {
+    "fg": "#ffb4ab"
+  },
+  "ErrorMsg": {
+    "fg": "#ffb4ab"
+  },
+  "WarningMsg": {
+    "fg": "#f6ff8f"
+  },
+  "Todo": {
+    "fg": "#342565",
+    "bg": "#cdbdff",
+    "bold": true
+  },
+  "LineNr": {
+    "fg": "#cf8e4a"
+  },
+  "NonText": {
+    "fg": "#cf8e4a"
+  },
+  "Whitespace": {
+    "fg": "#cf8e4a"
+  },
+  "CursorLineNr": {
+    "fg": "#cdbdff",
+    "bold": true
+  },
+  "CursorLine": {
+    "bg": "#503415"
+  },
+  "ColorColumn": {
+    "bg": "#503415"
+  },
+  "Visual": {
+    "fg": "#efe3a8",
+    "bg": "#4e471b"
+  },
+  "Search": {
+    "fg": "#ffddb0",
+    "bg": "#604003"
+  },
+  "IncSearch": {
+    "fg": "#342565",
+    "bg": "#cdbdff"
+  },
+  "CurSearch": {
+    "fg": "#342565",
+    "bg": "#cdbdff"
+  },
+  "PmenuSel": {
+    "fg": "#342565",
+    "bg": "#cdbdff"
+  },
+  "StatusLine": {
+    "fg": "#e7deff",
+    "bg": "#4b3c7d"
+  },
+  "TabLineSel": {
+    "fg": "#e7deff",
+    "bg": "#4b3c7d"
+  },
+  "StatusLineNC": {
+    "fg": "#d9c3ab",
+    "bg": "#503415"
+  },
+  "TabLine": {
+    "fg": "#d9c3ab",
+    "bg": "#503415"
+  },
+  "MatchParen": {
+    "fg": "#ffddb0",
+    "bg": "#604003",
+    "bold": true
+  },
+  "DiagnosticError": {
+    "fg": "#ffb4ab"
+  },
+  "DiagnosticSignError": {
+    "fg": "#ffb4ab"
+  },
+  "DiagnosticWarn": {
+    "fg": "#f6ff8f"
+  },
+  "DiagnosticSignWarn": {
+    "fg": "#f6ff8f"
+  },
+  "DiagnosticInfo": {
+    "fg": "#cdbdff"
+  },
+  "DiagnosticSignInfo": {
+    "fg": "#cdbdff"
+  },
+  "DiagnosticHint": {
+    "fg": "#f1c075"
+  },
+  "DiagnosticSignHint": {
+    "fg": "#f1c075"
+  },
+  "DiffAdd": {
+    "fg": "#8fffbe",
+    "bg": "#503415"
+  },
+  "DiffDelete": {
+    "fg": "#ffb4ab",
+    "bg": "#503415"
+  },
+  "DiffChange": {
+    "fg": "#cdbdff",
+    "bg": "#503415"
+  },
+  "DiffText": {
+    "fg": "#e7deff",
+    "bg": "#4b3c7d",
+    "bold": true
+  },
+  "@comment": {
+    "link": "Comment"
+  },
+  "@string": {
+    "link": "String"
+  },
+  "@number": {
+    "link": "Number"
+  },
+  "@boolean": {
+    "link": "Boolean"
+  },
+  "@variable": {
+    "link": "Identifier"
+  },
+  "@variable.builtin": {
+    "link": "Special"
+  },
+  "@function": {
+    "link": "Function"
+  },
+  "@function.call": {
+    "link": "Function"
+  },
+  "@keyword": {
+    "link": "Keyword"
+  },
+  "@type": {
+    "link": "Type"
+  },
+  "@operator": {
+    "link": "Operator"
+  },
+  "@punctuation": {
+    "link": "Delimiter"
+  },
+  "@constant": {
+    "link": "Constant"
+  },
+  "@markup.heading": {
+    "link": "Title"
+  },
+  "@markup.link": {
+    "link": "Underlined"
+  },
+  "Title": {
+    "fg": "#cdbdff",
+    "bold": true
+  },
+  "Underlined": {
+    "fg": "#cdbdff",
+    "underline": true
+  }
+}

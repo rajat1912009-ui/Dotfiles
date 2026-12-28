@@ -1,0 +1,184 @@
+{
+  "components": {
+    "wallpaperSelector": {
+      "activePreset": {
+        "hex": "Style 1",
+        "slices": "Style 1"
+      },
+      "displayMode": "hex",
+      "enabled": true,
+      "expandedWidth": 500,
+      "flipEffect": "Ignite",
+      "hexParallax": true,
+      "hexShape": "hexagon",
+      "lastAppliedKey": "static:wallhaven-gw18dl.png",
+      "lastBrowsePosition": {
+        "anchor": "static:wallhaven-mlo3r8.jpg",
+        "camera": 2440.0,
+        "layout": "f6ac88aaf12815a4",
+        "selection": "static:wallhaven-gw18dl.png"
+      },
+      "presets": {
+        "hex": [
+          {
+            "name": "Style 1",
+            "params": {
+              "hexArc": true,
+              "hexArcIntensity": 1.2000000476837158,
+              "hexAspect": 100.0,
+              "hexCols": 7,
+              "hexCurve": "arc",
+              "hexCurveFrequency": 1.0,
+              "hexGapX": 6.0,
+              "hexGapY": 6.0,
+              "hexLens": 0.0,
+              "hexLensRadius": 620.0,
+              "hexOrbit": 0.0,
+              "hexOrbitRadius": 620.0,
+              "hexParallax": true,
+              "hexRadius": 140.0,
+              "hexRows": 3,
+              "hexScatter": 0.0,
+              "hexScrollStep": 1,
+              "hexShape": "hexagon",
+              "hexStageDepthAngle": 0.0,
+              "hexStagePerspective": 0.0,
+              "hexStageRotation": 0.0,
+              "hexStageScale": 100.0,
+              "hexStageShearX": 0.0,
+              "hexStageShearY": 0.0,
+              "hexStageX": 0.0,
+              "hexStageY": 0.0,
+              "hexStagger": 50.0,
+              "hexTwist": 0.0
+            }
+          }
+        ],
+        "slices": [
+          {
+            "name": "Style 1",
+            "params": {
+              "cornerBL": 16.0,
+              "cornerBR": 16.0,
+              "cornerTL": 16.0,
+              "cornerTR": 16.0,
+              "expandedWidth": 500.0,
+              "roundCorners": false,
+              "skewOffset": 35.0,
+              "sliceEdgeTilt": 0.0,
+              "sliceHeight": 600.0,
+              "sliceParallax": false,
+              "sliceShadows": true,
+              "sliceSpacing": 0.0,
+              "sliceStageX": 0.0,
+              "sliceStageY": 0.0,
+              "sliceWidth": 135.0,
+              "sliceWobble": false,
+              "sliceWobbleStrength": 100.0,
+              "visibleCount": 20
+            }
+          }
+        ]
+      },
+      "sliceHeight": 600,
+      "startPosition": "browsing",
+      "visibleCount": 20
+    }
+  },
+  "defaultMatugenConfig": "~/.config/skwd-wall-v2/matugen/caelestia.toml",
+  "display": {
+    "fillMode": "stretch",
+    "fillModes": {
+      "eDP-1": "fit"
+    }
+  },
+  "effects": {
+    "autoTheme": "Material"
+  },
+  "features": {
+    "matugen": true
+  },
+  "general": {
+    "maxFps": 60,
+    "notifyOnWallpaperChange": false,
+    "randomRotate": false
+  },
+  "matugen": {
+    "colorIndex": 1,
+    "schemeType": "scheme-smart"
+  },
+  "monitor": "eDP-1",
+  "paper": {
+    "performanceMode": true
+  },
+  "paths": {
+    "videoWallpaper": "~/Pictures/Wallpapers/Animated/",
+    "wallpaper": "~/Pictures/Wallpapers/Static/"
+  },
+  "performance": {
+    "batteryFps": 30,
+    "batteryWallpaperPerformance": true,
+    "gpuDevice": "uuid:86801659020000000002000000000000",
+    "imageOptimizeResolution": "4k"
+  },
+  "pickOnlyMode": false,
+  "plasma": {
+    "lockScreen": {
+      "mode": "follow"
+    }
+  },
+  "postProcessOnRestore": true,
+  "postProcessing": [
+    {
+      "command": "caelestia wallpaper -f \"$(skwd-wall-v2 current | awk -F'\\t' '{print $2}')\"",
+      "type": "all"
+    }
+  ],
+  "sources": {
+    "pexels": {
+      "enabled": true
+    },
+    "youtube": {
+      "enabled": true,
+      "showApplyButton": true
+    }
+  },
+  "theme": {
+    "authority": "skwd",
+    "engine": "skwd-pywal",
+    "mode": "dark",
+    "policy": "wallpaper",
+    "scheme": "vibrant",
+    "style": "pastel",
+    "wallpaperProfiles": [
+      {
+        "key": "static:games/Hsr/kafka.jpg",
+        "settings": {
+          "matugen.colorIndex": 0,
+          "matugen.schemeType": "scheme-fidelity",
+          "theme.authority": "skwd",
+          "theme.engine": "caelestia",
+          "theme.mode": "dark",
+          "theme.noctaliaPureBlack": false,
+          "theme.noctaliaScheme": "",
+          "theme.policy": "wallpaper",
+          "theme.pywalSaturate": "",
+          "theme.scheme": "tonal-spot",
+          "theme.staticTheme": "nord",
+          "theme.style": "natural",
+          "theme.wallustColorspace": "",
+          "theme.wallustPalette": ""
+        },
+        "settingsPinned": true
+      },
+      {
+        "key": "static:wallhaven-qrpj65.jpg"
+      }
+    ]
+  },
+  "transition": {
+    "durationMs": 200,
+    "shader": "random"
+  },
+  "wallpaperMute": false
+}

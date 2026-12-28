@@ -1,17 +1,17 @@
 {
     "ai": {
         "activeProvider": "ollama",
-        "defaultOllamaModel": "phi3",
-        "enableCelestialMode": false,
-        "enableOllama": true,
+        "defaultOllamaModel": "llama3",
+        "enableCelestialMode": true,
         "recentModels": [
-            "ollama|phi3",
             "ollama|llama3",
+            "ollama|phi3",
             "ollama|mistral"
         ]
     },
     "appearance": {
         "islands": false,
+        "pitchBlack": false,
         "transparency": {
             "enabled": false
         }
@@ -33,13 +33,13 @@
             }
         },
         "desktopLyrics": {
-            "enabled": true,
+            "enabled": false,
             "overlay": true
         },
         "videoWallpaperPaused": false,
         "visualiser": {
             "autoHide": true,
-            "enabled": true,
+            "enabled": false,
             "renderer": "cpu"
         },
         "wallpaperEnabled": false
@@ -176,6 +176,17 @@
             "compact": false,
             "recolour": false
         }
+    },
+    "dashboard": {
+        "dragThreshold": 20,
+        "performance": {
+            "showBattery": true
+        },
+        "randomizeMediaShapeColors": true,
+        "replaceMediaLyricsWithVisuals": false,
+        "showHyprlandSplash": true,
+        "syncMediaShapesToBeat": true,
+        "useMediaShapes": true
     },
     "general": {
         "apps": {
@@ -378,7 +389,6 @@
         "enableDangerousActions": true,
         "favouriteApps": [
             "com.ktechpit.whatsie",
-            "sober",
             "kitty",
             "zen"
         ],
@@ -443,24 +453,97 @@
         "arpcEnabled": true,
         "arpcSteamAutoDetect": true,
         "dataUnits": "Decimal",
-        "defaultPlayer": "Mozilla zen",
+        "defaultPlayer": "Music",
+        "lyricsBackend": "Auto",
+        "pipFollowFocus": true,
         "pipPaused": false,
         "smartScheme": true,
         "weatherUnits": "Celsius"
     },
     "shimeji": {
-        "count": 2
+        "count": 2,
+        "enabled": true
     },
     "utilities": {
+        "cards": {
+            "keepAwake": true
+        },
+        "enabled": true,
         "gameMode": {
             "autoEnableRegexes": [
                 "org.vinegarhq.sober"
-            ]
+            ],
+            "options": {
+                "animations:enabled": 1,
+                "decoration:blur:enabled": 1,
+                "decoration:rounding": 10,
+                "decoration:shadow:enabled": 1,
+                "general:allow_tearing": 0,
+                "general:border_size": 1,
+                "general:gaps_in": 5,
+                "general:gaps_out": 0
+            }
         },
+        "maxToasts": 3,
+        "quickToggles": [
+            {
+                "enabled": true,
+                "id": "wifi"
+            },
+            {
+                "enabled": true,
+                "id": "bluetooth"
+            },
+            {
+                "enabled": false,
+                "id": "mic"
+            },
+            {
+                "enabled": true,
+                "id": "settings"
+            },
+            {
+                "enabled": true,
+                "id": "gameMode"
+            },
+            {
+                "enabled": true,
+                "id": "wallpaperPlaying"
+            },
+            {
+                "enabled": true,
+                "id": "dnd"
+            },
+            {
+                "enabled": false,
+                "id": "vpn"
+            },
+            {
+                "enabled": true,
+                "id": "badapple"
+            },
+            {
+                "enabled": true,
+                "id": "pipPause"
+            },
+            {
+                "enabled": true,
+                "id": "pauseWallpaper"
+            },
+            {
+                "enabled": false,
+                "id": "wallpaper"
+            },
+            {
+                "enabled": false,
+                "id": "quickshare"
+            }
+        ],
         "toasts": {
             "capsLockChanged": false,
+            "fullscreen": "important",
             "numLockChanged": false,
-            "transparency": false
+            "transparency": true
         }
     }
 }
