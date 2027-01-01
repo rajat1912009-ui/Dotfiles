@@ -1,0 +1,1137 @@
+================================================================================
+SOURCE PACK INDEX
+================================================================================
+Files: 13
+
+START LINE   END LINE     FILE
+--------------------------------------------------------------------------------
+1            125          after/plugin/skwd.lua
+126          432          colors/caelestia.lua
+433          470          init.lua
+471          492          lazy-lock.json
+493          519          lua/config/autocmds.lua
+520          527          lua/config/keymaps.lua
+528          580          lua/config/options.lua
+581          613          lua/plugins/editor.lua
+614          647          lua/plugins/fzf.lua
+648          736          lua/plugins/lsp.lua
+737          770          lua/plugins/terminal.lua
+771          825          lua/plugins/ui.lua
+826          1112         skwd-colors.json
+
+================================================================================
+FILE CONTENTS BEGIN
+================================================================================
+
+================================================================================
+FILE      : after/plugin/skwd.lua
+LOCATION  : /home/ciel/.config/nvim/after/plugin/skwd.lua
+FILE TYPE : text/javascript;
+================================================================================
+-- Skwd app theme
+if vim.g.skwd_theme_loaded then
+    return
+end
+vim.g.skwd_theme_loaded = true
+
+local api, uv = vim.api, vim.uv or vim.loop
+local loader = debug.getinfo(1, 'S').source:sub(2)
+local root = vim.fn.fnamemodify(loader, ':h:h:h')
+local palette = root .. '/skwd-colors.json'
+local original, applied, truecolor
+local watchers = {}
+local group = api.nvim_create_augroup('SkwdTheme', { clear = true })
+
+local function restore()
+    if not original then
+        return
+    end
+    for name in pairs(applied) do
+        api.nvim_set_hl(0, name, original[name] or {})
+    end
+    vim.o.termguicolors = truecolor
+    original, applied, truecolor = nil, nil, nil
+end
+
+local function refresh()
+    local ok, lines = pcall(vim.fn.readfile, loader)
+    if not ok or not table.concat(lines, '\n'):find('-- Skwd app theme', 1, true) then
+        restore()
+        return
+    end
+    ok, lines = pcall(vim.fn.readfile, palette)
+    if not ok then
+        restore()
+        return
+    end
+    local decoded, highlights = pcall(vim.json.decode, table.concat(lines, '\n'))
+    if not decoded or type(highlights) ~= 'table' then
+        return
+    end
+    local current = api.nvim_get_hl(0, { link = true })
+    local touched = {}
+    local valid = pcall(function()
+        for name, values in pairs(highlights) do
+            if type(name) ~= 'string' or type(values) ~= 'table' then
+                error('Invalid Neovim highlight mapping')
+            end
+            touched[name] = true
+            api.nvim_set_hl(0, name, values)
+        end
+    end)
+    if not valid then
+        for name in pairs(touched) do
+            api.nvim_set_hl(0, name, current[name] or {})
+        end
+        return
+    end
+    if not original then
+        original, truecolor = current, vim.o.termguicolors
+    end
+    for name in pairs(applied or {}) do
+        if not touched[name] then
+            api.nvim_set_hl(0, name, original[name] or {})
+        end
+    end
+    applied = touched
+    vim.o.termguicolors = true
+    vim.cmd.redraw()
+end
+
+local queued = false
+local function schedule()
+    if queued then
+        return
+    end
+    queued = true
+    vim.schedule(function()
+        queued = false
+        refresh()
+    end)
+end
+
+for _, directory in ipairs({ root, vim.fn.fnamemodify(loader, ':h') }) do
+    local watcher = uv.new_fs_event()
+    if watcher then
+        local started = watcher:start(directory, {}, function(err, filename)
+            if not err and (not filename or filename == 'skwd-colors.json' or filename == 'skwd.lua') then
+                schedule()
+            end
+        end)
+        if started then
+            table.insert(watchers, watcher)
+        else
+            watcher:close()
+        end
+    end
+end
+api.nvim_create_autocmd('ColorScheme', {
+    group = group,
+    callback = function()
+        if original then
+            original = api.nvim_get_hl(0, { link = true })
+        end
+        schedule()
+    end,
+})
+api.nvim_create_autocmd('VimLeavePre', {
+    group = group,
+    callback = function()
+        for _, watcher in ipairs(watchers) do
+            watcher:stop()
+            watcher:close()
+        end
+    end,
+})
+refresh()
+
+-- End Skwd app theme
+
+
+================================================================================
+FILE      : colors/caelestia.lua
+LOCATION  : /home/ciel/.config/nvim/colors/caelestia.lua
+FILE TYPE : text/plain;
+================================================================================
+-- Colorscheme built from caelestia's scheme.json, reloaded on wallpaper change
+
+local state_home = vim.env.XDG_STATE_HOME or ((vim.env.HOME or vim.fn.expand("~")) .. "/.local/state")
+local scheme_dir = state_home .. "/caelestia"
+local scheme_path = scheme_dir .. "/scheme.json"
+local uv = vim.uv or vim.loop
+
+-- blend() indexes these, so reject the scheme rather than half applying it
+local required = {
+    "surface", "surfaceContainer", "surfaceContainerLow", "surfaceContainerHigh",
+    "surfaceContainerHighest", "onSurface", "onSurfaceVariant", "outline", "outlineVariant",
+    "primary", "onPrimary", "primaryContainer", "onPrimaryContainer",
+    "tertiary", "onTertiary", "tertiaryContainer", "onTertiaryContainer", "error",
+    "term1", "term2", "term3", "term4", "term5", "term6",
+}
+
+local function read_scheme()
+    local f = io.open(scheme_path, "r")
+    if not f then return nil end
+    local raw = f:read("*a"); f:close()
+    local ok, data = pcall(vim.json.decode, raw)
+    if not ok or type(data) ~= "table" or type(data.colours) ~= "table" then return nil end
+    local out = {}
+    for k, v in pairs(data.colours) do
+        if type(v) == "string" and v:match("^%x%x%x%x%x%x$") then out[k] = "#" .. v end
+    end
+    for _, k in ipairs(required) do
+        if not out[k] then return nil end
+    end
+    return out, data.mode == "light" and "light" or "dark"
+end
+
+local function blend(c1, c2, a)
+    local function rgb(h) return tonumber(h:sub(2,3),16), tonumber(h:sub(4,5),16), tonumber(h:sub(6,7),16) end
+    local r1, g1, b1 = rgb(c1)
+    local r2, g2, b2 = rgb(c2)
+    return string.format("#%02x%02x%02x",
+        math.floor(r1*a + r2*(1-a)), math.floor(g1*a + g2*(1-a)), math.floor(b1*a + b2*(1-a)))
+end
+
+local function apply(p, mode)
+    if not p then return end
+
+    -- Clear first, else groups set below leak in from the previous colorscheme.
+    -- background before colors_name: nvim re-sources the colorscheme on change.
+    vim.cmd("highlight clear")
+    if vim.fn.exists("syntax_on") == 1 then vim.cmd("syntax reset") end
+    vim.o.background = mode or "dark"
+    vim.g.colors_name = "caelestia"
+
+    local transparent = vim.g.caelestia_transparent ~= false
+    local bg = transparent and "NONE" or p.surface
+    local container_bg = transparent and "NONE" or p.surfaceContainer
+    local container_low_bg = transparent and "NONE" or p.surfaceContainerLow
+    local hl = function(g, s) vim.api.nvim_set_hl(0, g, s) end
+
+    -- Editor UI
+    hl("Normal",        { fg = p.onSurface, bg = bg })
+    hl("NormalNC",      { fg = p.onSurface, bg = bg })
+    hl("NormalFloat",   { fg = p.onSurface, bg = container_bg })
+    hl("FloatBorder",   { fg = p.outline, bg = "NONE" })
+    hl("FloatTitle",    { fg = p.primary, bold = true })
+    hl("CursorLine",    { bg = p.surfaceContainerHigh })
+    hl("CursorLineNr",  { fg = p.primary, bold = true })
+    hl("LineNr",        { fg = p.outline })
+    hl("SignColumn",    { bg = bg })
+    hl("WinSeparator",  { fg = p.outlineVariant })
+    hl("VertSplit",     { fg = p.outlineVariant })
+    hl("MatchParen",    { fg = p.primary, bold = true, underline = true })
+    hl("NonText",       { fg = p.outline })
+    hl("Whitespace",    { fg = p.outlineVariant })
+    hl("ColorColumn",   { bg = p.surfaceContainer })
+    hl("Folded",        { fg = p.onSurfaceVariant, bg = p.surfaceContainer })
+    hl("Conceal",       { fg = p.onSurfaceVariant })
+
+    -- Selection / search. primaryContainer for Visual: surfaceContainerHighest
+    -- is too close to surface and vanishes on light backgrounds.
+    hl("Visual",        { fg = p.onPrimaryContainer, bg = p.primaryContainer })
+    hl("VisualNOS",     { fg = p.onPrimaryContainer, bg = p.primaryContainer })
+    hl("Search",        { fg = p.onTertiaryContainer, bg = p.tertiaryContainer })
+    hl("IncSearch",     { fg = p.onPrimary, bg = p.primary })
+    hl("CurSearch",     { fg = p.onPrimary, bg = p.primary })
+
+    -- Completion menu
+    hl("Pmenu",         { fg = p.onSurface, bg = p.surfaceContainerHigh })
+    hl("PmenuSel",      { fg = p.onPrimaryContainer, bg = p.primaryContainer, bold = true })
+    hl("PmenuSbar",     { bg = p.surfaceContainerHighest })
+    hl("PmenuThumb",    { bg = p.outline })
+
+    -- Statusline / tabline
+    hl("StatusLine",    { fg = p.onSurface, bg = container_bg })
+    hl("StatusLineNC",  { fg = p.onSurfaceVariant, bg = container_low_bg })
+    hl("TabLineSel",    { fg = p.primary, bg = bg, bold = true })
+    hl("WinBar",        { fg = p.onSurfaceVariant, bg = bg })
+
+    -- Spell
+    hl("SpellBad",      { sp = p.error, undercurl = true })
+    hl("SpellCap",      { sp = p.term3, undercurl = true })
+    hl("SpellRare",     { sp = p.term5, undercurl = true })
+    hl("SpellLocal",    { sp = p.term6, undercurl = true })
+
+    -- Diff (blended so it sits subtly over surface)
+    hl("DiffAdd",       { bg = blend(p.term2, p.surface, 0.25) })
+    hl("DiffChange",    { bg = blend(p.term3, p.surface, 0.20) })
+    hl("DiffDelete",    { bg = blend(p.term1, p.surface, 0.25) })
+    hl("DiffText",      { bg = blend(p.term3, p.surface, 0.45) })
+
+    -- Syntax. Only term1..6 are used: term8..15 are the bright ANSI variants and
+    -- lose contrast on light backgrounds. Chrome text uses the Material keys,
+    -- which caelestia already tunes per mode.
+    hl("Comment",       { fg = p.onSurfaceVariant, italic = true })
+    hl("String",        { fg = p.term2 })
+    hl("Number",        { fg = p.term3 })
+    hl("Boolean",       { fg = p.term3 })
+    hl("Constant",      { fg = p.term3 })
+    hl("Function",      { fg = p.term4 })
+    hl("Statement",     { fg = p.term5 })  -- Keyword, Conditional, Repeat etc link to this
+    hl("Operator",      { fg = p.term6 })  -- overrides default Statement link
+    hl("Type",          { fg = p.term3 })
+    hl("PreProc",       { fg = p.term1 })
+    hl("Special",       { fg = p.term6 })
+    hl("Delimiter",     { fg = p.onSurfaceVariant })
+    hl("Error",         { fg = p.error })
+    hl("Todo",          { fg = p.onTertiary, bg = p.tertiary, bold = true })
+    hl("Title",         { fg = p.primary, bold = true })
+    hl("Identifier",    { fg = p.onSurface })  -- clears the default cyan
+
+    -- Treesitter
+    hl("@variable",            { fg = p.onSurface })
+    hl("@variable.builtin",    { fg = p.term5 })
+    hl("@variable.parameter",  { fg = p.onSurface })
+    hl("@variable.member",     { fg = p.onSurface })
+    hl("@property",            { fg = p.onSurface })
+    hl("@function",            { fg = p.term4 })
+    hl("@function.builtin",    { fg = p.term5 })
+    hl("@function.macro",      { fg = p.term1 })
+    hl("@constructor",         { fg = p.term3 })
+    hl("@keyword",             { fg = p.term5 })
+    hl("@keyword.return",      { fg = p.term5, bold = true })
+    hl("@string.escape",       { fg = p.term6 })
+    hl("@type.builtin",        { fg = p.term3, italic = true })
+    hl("@tag",                 { fg = p.term4 })
+    hl("@tag.attribute",       { fg = p.onSurface })
+    hl("@namespace",           { fg = p.term3 })
+    hl("@punctuation.bracket", { fg = p.onSurfaceVariant })
+    hl("@markup.heading",      { fg = p.primary, bold = true })
+    hl("@markup.link",         { fg = p.term4, underline = true })
+    hl("@diff.plus",           { fg = p.term2 })
+    hl("@diff.minus",          { fg = p.term1 })
+
+    -- LSP semantic tokens
+    hl("@lsp.type.namespace",  { link = "@namespace" })
+    hl("@lsp.type.type",       { link = "@type" })
+    hl("@lsp.type.class",      { link = "@type" })
+    hl("@lsp.type.parameter",  { link = "@variable.parameter" })
+    hl("@lsp.type.property",   { link = "@property" })
+    hl("@lsp.type.enumMember", { link = "@number" })
+    hl("@lsp.type.function",   { link = "@function" })
+    hl("@lsp.type.method",     { link = "@function" })
+    hl("@lsp.type.macro",      { link = "@function.macro" })
+    hl("@lsp.typemod.variable.readonly", { fg = p.term3 })
+
+    -- Diagnostics
+    hl("DiagnosticError",   { fg = p.error })
+    hl("DiagnosticWarn",    { fg = p.term3 })
+    hl("DiagnosticInfo",    { fg = p.term4 })
+    hl("DiagnosticHint",    { fg = p.term6 })
+    hl("DiagnosticOk",      { fg = p.term2 })
+    hl("DiagnosticUnderlineError", { sp = p.error, undercurl = true })
+    hl("DiagnosticUnderlineWarn",  { sp = p.term3, undercurl = true })
+    hl("DiagnosticUnderlineInfo",  { sp = p.term4, undercurl = true })
+    hl("DiagnosticUnderlineHint",  { sp = p.term6, undercurl = true })
+    hl("DiagnosticUnderlineOk",    { sp = p.term2, undercurl = true })
+    hl("DiagnosticVirtualTextError", { fg = p.error,  bg = blend(p.error,  p.surface, 0.15) })
+    hl("DiagnosticVirtualTextWarn",  { fg = p.term3,  bg = blend(p.term3,  p.surface, 0.15) })
+    hl("DiagnosticVirtualTextInfo",  { fg = p.term4,  bg = blend(p.term4,  p.surface, 0.15) })
+    hl("DiagnosticVirtualTextHint",  { fg = p.term6,  bg = blend(p.term6,  p.surface, 0.15) })
+    hl("DiagnosticVirtualTextOk",    { fg = p.term2,  bg = blend(p.term2,  p.surface, 0.15) })
+
+    -- Common plugin groups (transparent-friendly)
+    for _, g in ipairs({
+        "NeoTreeNormal", "NeoTreeNormalNC", "NeoTreeEndOfBuffer",
+        "TelescopeNormal", "TelescopePromptNormal", "TelescopeResultsNormal",
+        "TelescopePreviewNormal",
+        "LazyNormal", "MasonNormal",
+        "WhichKeyFloat", "WhichKeyNormal",
+        "SnacksDashboardNormal", "SnacksPickerNormal",
+    }) do hl(g, { bg = container_bg }) end
+
+    for _, g in ipairs({
+        "TelescopeBorder", "TelescopePromptBorder", "TelescopeResultsBorder",
+        "TelescopePreviewBorder", "NeoTreeFloatBorder", "SnacksPickerBorder",
+    }) do hl(g, { fg = p.outline, bg = "NONE" }) end
+
+    hl("TelescopeSelection",    { bg = p.surfaceContainerHigh, bold = true })
+    hl("TelescopeMatching",     { fg = p.primary, bold = true })
+    hl("TelescopePromptPrefix", { fg = p.primary })
+
+    -- Directory is used by neo-tree, oil, fzf-lua and the completion menus
+    hl("Directory",             { fg = p.term4 })
+    hl("NeoTreeDirectoryName",  { fg = p.term4 })
+    hl("NeoTreeDirectoryIcon",  { fg = p.term4 })
+    hl("NeoTreeFileName",       { fg = p.onSurface })
+    hl("NeoTreeFileNameOpened", { fg = p.primary, bold = true })
+    hl("NeoTreeRootName",       { fg = p.primary, bold = true, italic = true })
+    hl("NeoTreeSymbolicLinkTarget", { fg = p.term6 })
+    hl("NeoTreeDotfile",        { fg = p.outline })
+    hl("NeoTreeHiddenByName",   { fg = p.outline })
+    hl("NeoTreeIndentMarker",   { fg = p.outlineVariant })
+    hl("NeoTreeExpander",       { fg = p.outline })
+    hl("NeoTreeModified",       { fg = p.term3 })
+    hl("NeoTreeGitModified",    { fg = p.term3 })
+    hl("NeoTreeGitAdded",       { fg = p.term2 })
+    hl("NeoTreeGitDeleted",     { fg = p.term1 })
+    hl("NeoTreeGitUntracked",   { fg = p.term2, italic = true })
+    hl("NeoTreeGitIgnored",     { fg = p.outline })
+    hl("NeoTreeGitConflict",    { fg = p.error, bold = true })
+    hl("NeoTreeGitStaged",      { fg = p.term2 })
+    hl("NeoTreeGitUnstaged",    { fg = p.term1 })
+    hl("GitSignsAdd",           { fg = p.term2 })
+    hl("GitSignsChange",        { fg = p.term3 })
+    hl("GitSignsDelete",        { fg = p.term1 })
+
+    -- mini.icons sets these with default = true on ColorScheme, which usually
+    -- fires before it lazy loads, so set them here instead
+    hl("MiniIconsAzure",  { fg = p.term4 })
+    hl("MiniIconsBlue",   { fg = p.term4 })
+    hl("MiniIconsCyan",   { fg = p.term6 })
+    hl("MiniIconsGreen",  { fg = p.term2 })
+    hl("MiniIconsGrey",   { fg = p.onSurfaceVariant })
+    hl("MiniIconsOrange", { fg = p.term1 })
+    hl("MiniIconsPurple", { fg = p.term5 })
+    hl("MiniIconsRed",    { fg = p.error })
+    hl("MiniIconsYellow", { fg = p.term3 })
+end
+
+-- Watch the directory, not the file: caelestia writes scheme.json by atomic
+-- rename, which kills an fs_event bound to the old inode, and the file may not
+-- exist yet on a fresh install.
+--
+-- Apply immediately on an event, then once more after 250ms. The second pass
+-- catches partial reads, the second of two writes in one wallpaper change, and
+-- plugins whose ColorScheme handlers run after ours and re-set from defaults.
+
+local verify_timer
+
+local function read_apply()
+    -- Nothing tears the watcher down, so bail if the user switched away
+    if vim.g.colors_name ~= "caelestia" then return true end
+    local p, mode = read_scheme()
+    if not p then return false end  -- partial / corrupt; verify pass will retry
+    apply(p, mode)
+    pcall(vim.api.nvim_exec_autocmds, "ColorScheme", { pattern = "caelestia", modeline = false })
+    return true
+end
+
+local function trigger()
+    pcall(read_apply)  -- immediate; may no-op if file is mid-write
+    if verify_timer and not verify_timer:is_closing() then
+        verify_timer:stop()
+        verify_timer:close()
+    end
+    -- Local, not the upvalue: the callback must close its own timer, which may
+    -- not be the current one by the time it runs
+    local timer = uv.new_timer()
+    verify_timer = timer
+    timer:start(250, 0, vim.schedule_wrap(function()
+        if not timer:is_closing() then timer:close() end
+        if verify_timer == timer then verify_timer = nil end
+        pcall(read_apply)
+    end))
+end
+
+local function watch()
+    -- Guard lives outside the chunk: nvim re-sources this file on every
+    -- :colorscheme caelestia, leaking a handle each time otherwise
+    if vim.g.caelestia_watching then return end
+    local handle = uv.new_fs_event()
+    if not handle then return end
+    local ok = handle:start(scheme_dir, {}, vim.schedule_wrap(function(err, filename)
+        if err then return end
+        if filename == nil or filename == "scheme.json" then trigger() end
+    end))
+    if not ok then
+        handle:close()
+        return
+    end
+    vim.g.caelestia_watching = true
+end
+
+local palette, scheme_mode = read_scheme()
+if palette then
+    apply(palette, scheme_mode)
+else
+    -- No usable scheme yet; claim the name anyway so the watcher can fill in
+    vim.cmd("highlight clear")
+    if vim.fn.exists("syntax_on") == 1 then vim.cmd("syntax reset") end
+    vim.g.colors_name = "caelestia"
+end
+watch()
+
+
+================================================================================
+FILE      : init.lua
+LOCATION  : /home/ciel/.config/nvim/init.lua
+FILE TYPE : text/javascript;
+================================================================================
+-- ~/.config/nvim/init.lua
+
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
+
+require("config.options")
+require("config.keymaps")
+require("config.autocmds")
+
+local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+
+if not vim.uv.fs_stat(lazypath) then
+    vim.fn.system({
+        "git", "clone", "--filter=blob:none",
+        "https://github.com/folke/lazy.nvim.git",
+        "--branch=stable", lazypath,
+    })
+end
+
+vim.opt.rtp:prepend(lazypath)
+
+require("lazy").setup("plugins", {
+    change_detection = { notify = false },
+    checker = { enabled = false },
+    install = { colorscheme = { "caelestia" } },
+})
+
+
+vim.schedule(function()
+    pcall(vim.cmd.colorscheme, "caelestia")
+end)
+
+
+================================================================================
+FILE      : lazy-lock.json
+LOCATION  : /home/ciel/.config/nvim/lazy-lock.json
+FILE TYPE : application/json;
+================================================================================
+{
+  "blink.cmp": { "branch": "main", "commit": "78336bc89ee5365633bcf754d93df01678b5c08f" },
+  "bufferline.nvim": { "branch": "main", "commit": "655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3" },
+  "friendly-snippets": { "branch": "main", "commit": "b4d01b0fdf3c9a549961c2f9ffe8dc09be166219" },
+  "fzf-lua": { "branch": "main", "commit": "05e44d38de0a79c11fba5f7bf8138791b1dbdd1e" },
+  "gitsigns.nvim": { "branch": "main", "commit": "f2421c550618d257048afa650413d9e542ddbe67" },
+  "lazy.nvim": { "branch": "main", "commit": "306a05526ada86a7b30af95c5cc81ffba93fef97" },
+  "lualine.nvim": { "branch": "master", "commit": "221ce6b2d999187044529f49da6554a92f740a96" },
+  "nvim-lspconfig": { "branch": "master", "commit": "ac9d2f7c4757db6320cab6697fe73e5e8adb2457" },
+  "nvim-treesitter": { "branch": "main", "commit": "d4d59cb369da46b95699bd2200efbcffc6dadb3b" },
+  "nvim-web-devicons": { "branch": "master", "commit": "5f032a85be210cd1c6ac98861eb3b187ff3bd5eb" },
+  "oil.nvim": { "branch": "master", "commit": "b73018b75affd13fa38e2fc94ef753b465f770d7" },
+  "toggleterm.nvim": { "branch": "main", "commit": "50ea089fc548917cc3cc16b46a8211833b9e3c7c" },
+  "which-key.nvim": { "branch": "main", "commit": "3aab2147e74890957785941f0c1ad87d0a44c15a" }
+}
+
+
+================================================================================
+FILE      : lua/config/autocmds.lua
+LOCATION  : /home/ciel/.config/nvim/lua/config/autocmds.lua
+FILE TYPE : text/plain;
+================================================================================
+local group = vim.api.nvim_create_augroup("UserConfig", { clear = true })
+
+-- Highlight yanked text briefly
+vim.api.nvim_create_autocmd("TextYankPost", {
+    group = group,
+    callback = function()
+        vim.highlight.on_yank({ timeout = 150 })
+    end,
+})
+
+-- Restore cursor position
+vim.api.nvim_create_autocmd("BufReadPost", {
+    group = group,
+    callback = function()
+        local mark = vim.api.nvim_buf_get_mark(0, '"')
+        if mark[1] > 0 and mark[1] <= vim.api.nvim_buf_line_count(0) then
+            pcall(vim.api.nvim_win_set_cursor, 0, mark)
+        end
+    end,
+})
+
+
+================================================================================
+FILE      : lua/config/keymaps.lua
+LOCATION  : /home/ciel/.config/nvim/lua/config/keymaps.lua
+FILE TYPE : application/octet-stream;
+================================================================================
+
+
+
+================================================================================
+FILE      : lua/config/options.lua
+LOCATION  : /home/ciel/.config/nvim/lua/config/options.lua
+FILE TYPE : text/plain;
+================================================================================
+local opt = vim.opt
+
+opt.number = true
+opt.relativenumber = false
+
+opt.mouse = "a"
+opt.clipboard = "unnamedplus"
+
+opt.termguicolors = true
+opt.signcolumn = "yes"
+opt.cursorline = true
+
+opt.expandtab = true
+opt.shiftwidth = 4
+opt.tabstop = 4
+opt.smartindent = true
+
+opt.ignorecase = true
+opt.smartcase = true
+
+opt.splitbelow = true
+opt.splitright = true
+
+opt.scrolloff = 8
+opt.sidescrolloff = 8
+
+opt.wrap = false
+opt.showmode = false
+opt.laststatus = 3
+
+opt.updatetime = 250
+opt.timeoutlen = 400
+
+opt.undofile = true
+opt.swapfile = false
+opt.backup = false
+
+opt.completeopt = { "menu", "menuone", "noselect" }
+
+opt.fillchars = {
+    eob = " ",
+    fold = " ",
+    foldopen = "▾",
+    foldclose = "▸",
+    foldsep = " ",
+}
+
+
+================================================================================
+FILE      : lua/plugins/editor.lua
+LOCATION  : /home/ciel/.config/nvim/lua/plugins/editor.lua
+FILE TYPE : text/plain;
+================================================================================
+return {
+    {
+        "stevearc/oil.nvim",
+        cmd = "Oil",
+        keys = {
+            { "<C-e>", "<cmd>Oil<cr>", desc = "File explorer" },
+            { "<leader>e", "<cmd>Oil<cr>", desc = "File explorer" },
+        },
+        dependencies = {
+            "nvim-tree/nvim-web-devicons",
+        },
+        opts = {
+            default_file_explorer = true,
+            columns = { "icon" },
+            view_options = {
+                show_hidden = true,
+            },
+        },
+    },
+
+    {
+        "lewis6991/gitsigns.nvim",
+        event = { "BufReadPost", "BufNewFile" },
+        opts = {},
+    },
+}
+
+
+================================================================================
+FILE      : lua/plugins/fzf.lua
+LOCATION  : /home/ciel/.config/nvim/lua/plugins/fzf.lua
+FILE TYPE : text/plain;
+================================================================================
+return {
+    {
+        "ibhagwan/fzf-lua",
+        cmd = "FzfLua",
+        dependencies = { "nvim-tree/nvim-web-devicons" },
+        keys = {
+            { "<C-p>", "<cmd>FzfLua files<cr>", desc = "Find files" },
+            { "<C-f>", "<cmd>FzfLua live_grep<cr>", desc = "Search text" },
+
+            { "<leader>ff", "<cmd>FzfLua files<cr>", desc = "Find files" },
+            { "<leader>fg", "<cmd>FzfLua live_grep<cr>", desc = "Live grep" },
+            { "<leader>fr", "<cmd>FzfLua oldfiles<cr>", desc = "Recent files" },
+            { "<leader>fb", "<cmd>FzfLua buffers<cr>", desc = "Buffers" },
+            { "<leader>fh", "<cmd>FzfLua help_tags<cr>", desc = "Help" },
+            { "<leader>fc", "<cmd>FzfLua commands<cr>", desc = "Commands" },
+        },
+        opts = {
+            winopts = {
+                height = 0.85,
+                width = 0.85,
+                preview = {
+                    default = "bat",
+                },
+            },
+        },
+    },
+}
+
+
+================================================================================
+FILE      : lua/plugins/lsp.lua
+LOCATION  : /home/ciel/.config/nvim/lua/plugins/lsp.lua
+FILE TYPE : text/plain;
+================================================================================
+return {
+    {
+        "neovim/nvim-lspconfig",
+        event = { "BufReadPost", "BufNewFile" },
+        dependencies = {
+            "saghen/blink.cmp",
+        },
+        config = function()
+            vim.diagnostic.config({
+                virtual_text = true,
+                signs = true,
+                underline = true,
+                update_in_insert = false,
+                severity_sort = true,
+                float = {
+                    border = "rounded",
+                },
+            })
+
+            vim.keymap.set("n", "K", vim.lsp.buf.hover, { desc = "Hover documentation" })
+            vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
+            vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { desc = "Go to declaration" })
+            vim.keymap.set("n", "gr", vim.lsp.buf.references, { desc = "Go to references" })
+            vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { desc = "Rename symbol" })
+            vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "Code action" })
+            vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, { desc = "Line diagnostics" })
+            vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, { desc = "Previous diagnostic" })
+            vim.keymap.set("n", "]d", vim.diagnostic.goto_next, { desc = "Next diagnostic" })
+
+            -- Neovim 0.11+ native LSP configuration
+            vim.lsp.config("lua_ls", {
+                settings = {
+                    Lua = {
+                        diagnostics = {
+                            globals = { "vim" },
+                        },
+                        workspace = {
+                            checkThirdParty = false,
+                        },
+                    },
+                },
+            })
+
+            vim.lsp.config("clangd", {})
+            vim.lsp.config("pyright", {})
+
+            vim.lsp.enable({
+                "lua_ls",
+                "clangd",
+                "pyright",
+            })
+        end,
+    },
+
+    {
+        "saghen/blink.cmp",
+        version = "1.*",
+        event = "InsertEnter",
+        dependencies = {
+            "rafamadriz/friendly-snippets",
+        },
+        opts = {
+            keymap = {
+                preset = "default",
+                ["<Tab>"] = { "select_next", "fallback" },
+                ["<S-Tab>"] = { "select_prev", "fallback" },
+                ["<CR>"] = { "accept", "fallback" },
+            },
+            appearance = {
+                nerd_font_variant = "mono",
+            },
+            completion = {
+                documentation = {
+                    auto_show = true,
+                },
+            },
+            sources = {
+                default = { "lsp", "path", "snippets", "buffer" },
+            },
+        },
+    },
+}
+
+
+================================================================================
+FILE      : lua/plugins/terminal.lua
+LOCATION  : /home/ciel/.config/nvim/lua/plugins/terminal.lua
+FILE TYPE : text/plain;
+================================================================================
+return {
+    {
+        "akinsho/toggleterm.nvim",
+        version = "*",
+        keys = {
+            {
+                "<C-\\>",
+                "<cmd>ToggleTerm<cr>",
+                desc = "Toggle terminal",
+                mode = { "n", "t" },
+            },
+        },
+        opts = {
+            size = 12,
+            open_mapping = [[<c-\>]],
+            hide_numbers = true,
+            shade_terminals = false,
+            start_in_insert = true,
+            insert_mappings = true,
+            persist_size = true,
+            direction = "horizontal",
+            close_on_exit = true,
+            shell = vim.o.shell,
+        },
+    },
+}
+
+
+
+================================================================================
+FILE      : lua/plugins/ui.lua
+LOCATION  : /home/ciel/.config/nvim/lua/plugins/ui.lua
+FILE TYPE : text/plain;
+================================================================================
+return {
+    {
+        "nvim-lualine/lualine.nvim",
+        event = "VeryLazy",
+        opts = {
+            options = {
+                theme = "auto",
+                globalstatus = true,
+                component_separators = "",
+                section_separators = "",
+            },
+            sections = {
+                lualine_a = { "mode" },
+                lualine_b = { "branch", "diff", "diagnostics" },
+                lualine_c = { { "filename", path = 1 } },
+                lualine_x = { "filetype" },
+                lualine_y = { "progress" },
+                lualine_z = { "location" },
+            },
+        },
+    },
+
+    {
+        "akinsho/bufferline.nvim",
+        event = "VeryLazy",
+        dependencies = { "nvim-tree/nvim-web-devicons" },
+        opts = {
+            options = {
+                diagnostics = "nvim_lsp",
+                always_show_bufferline = true,
+                show_close_icon = false,
+                show_buffer_close_icons = false,
+                separator_style = "thin",
+            },
+        },
+    },
+
+    {
+        "folke/which-key.nvim",
+        event = "VeryLazy",
+        opts = {},
+    },
+
+    {
+        "nvim-tree/nvim-web-devicons",
+        lazy = true,
+    },
+}
+
+
+================================================================================
+FILE      : skwd-colors.json
+LOCATION  : /home/ciel/.config/nvim/skwd-colors.json
+FILE TYPE : application/json;
+================================================================================
+{
+  "Normal": {
+    "fg": "#f5ddd9",
+    "bg": "#230d07"
+  },
+  "NormalNC": {
+    "fg": "#f5ddd9",
+    "bg": "#230d07"
+  },
+  "NormalFloat": {
+    "fg": "#f5ddd9",
+    "bg": "#571f18"
+  },
+  "Pmenu": {
+    "fg": "#f5ddd9",
+    "bg": "#571f18"
+  },
+  "FloatBorder": {
+    "fg": "#d26b5a"
+  },
+  "WinSeparator": {
+    "fg": "#d26b5a"
+  },
+  "Comment": {
+    "fg": "#e0bfb9",
+    "italic": true
+  },
+  "Constant": {
+    "fg": "#b2e57e"
+  },
+  "Number": {
+    "fg": "#b2e57e"
+  },
+  "Boolean": {
+    "fg": "#b2e57e"
+  },
+  "Float": {
+    "fg": "#b2e57e"
+  },
+  "String": {
+    "fg": "#8fffbe"
+  },
+  "Character": {
+    "fg": "#8fffbe"
+  },
+  "Identifier": {
+    "fg": "#f5ddd9"
+  },
+  "Function": {
+    "fg": "#9fcaff"
+  },
+  "Statement": {
+    "fg": "#9fcaff"
+  },
+  "Conditional": {
+    "fg": "#9fcaff"
+  },
+  "Repeat": {
+    "fg": "#9fcaff"
+  },
+  "Keyword": {
+    "fg": "#9fcaff"
+  },
+  "Exception": {
+    "fg": "#9fcaff"
+  },
+  "PreProc": {
+    "fg": "#efbc94"
+  },
+  "Include": {
+    "fg": "#efbc94"
+  },
+  "Define": {
+    "fg": "#efbc94"
+  },
+  "Macro": {
+    "fg": "#efbc94"
+  },
+  "PreCondit": {
+    "fg": "#efbc94"
+  },
+  "Type": {
+    "fg": "#efbc94"
+  },
+  "StorageClass": {
+    "fg": "#efbc94"
+  },
+  "Structure": {
+    "fg": "#efbc94"
+  },
+  "Typedef": {
+    "fg": "#efbc94"
+  },
+  "Special": {
+    "fg": "#b2e57e"
+  },
+  "SpecialChar": {
+    "fg": "#b2e57e"
+  },
+  "Tag": {
+    "fg": "#b2e57e"
+  },
+  "Delimiter": {
+    "fg": "#b2e57e"
+  },
+  "Debug": {
+    "fg": "#b2e57e"
+  },
+  "Operator": {
+    "fg": "#e0bfb9"
+  },
+  "Error": {
+    "fg": "#ffb4ab"
+  },
+  "ErrorMsg": {
+    "fg": "#ffb4ab"
+  },
+  "WarningMsg": {
+    "fg": "#f6ff8f"
+  },
+  "Todo": {
+    "fg": "#003259",
+    "bg": "#9fcaff",
+    "bold": true
+  },
+  "LineNr": {
+    "fg": "#d26b5a"
+  },
+  "NonText": {
+    "fg": "#d26b5a"
+  },
+  "Whitespace": {
+    "fg": "#d26b5a"
+  },
+  "CursorLineNr": {
+    "fg": "#9fcaff",
+    "bold": true
+  },
+  "CursorLine": {
+    "bg": "#571f18"
+  },
+  "ColorColumn": {
+    "bg": "#571f18"
+  },
+  "Visual": {
+    "fg": "#ffdcc2",
+    "bg": "#623f20"
+  },
+  "Search": {
+    "fg": "#cdecad",
+    "bg": "#354e1e"
+  },
+  "IncSearch": {
+    "fg": "#003259",
+    "bg": "#9fcaff"
+  },
+  "CurSearch": {
+    "fg": "#003259",
+    "bg": "#9fcaff"
+  },
+  "PmenuSel": {
+    "fg": "#003259",
+    "bg": "#9fcaff"
+  },
+  "StatusLine": {
+    "fg": "#d1e4ff",
+    "bg": "#07497c"
+  },
+  "TabLineSel": {
+    "fg": "#d1e4ff",
+    "bg": "#07497c"
+  },
+  "StatusLineNC": {
+    "fg": "#e0bfb9",
+    "bg": "#571f18"
+  },
+  "TabLine": {
+    "fg": "#e0bfb9",
+    "bg": "#571f18"
+  },
+  "MatchParen": {
+    "fg": "#cdecad",
+    "bg": "#354e1e",
+    "bold": true
+  },
+  "DiagnosticError": {
+    "fg": "#ffb4ab"
+  },
+  "DiagnosticSignError": {
+    "fg": "#ffb4ab"
+  },
+  "DiagnosticWarn": {
+    "fg": "#f6ff8f"
+  },
+  "DiagnosticSignWarn": {
+    "fg": "#f6ff8f"
+  },
+  "DiagnosticInfo": {
+    "fg": "#9fcaff"
+  },
+  "DiagnosticSignInfo": {
+    "fg": "#9fcaff"
+  },
+  "DiagnosticHint": {
+    "fg": "#b2e57e"
+  },
+  "DiagnosticSignHint": {
+    "fg": "#b2e57e"
+  },
+  "DiffAdd": {
+    "fg": "#8fffbe",
+    "bg": "#571f18"
+  },
+  "DiffDelete": {
+    "fg": "#ffb4ab",
+    "bg": "#571f18"
+  },
+  "DiffChange": {
+    "fg": "#9fcaff",
+    "bg": "#571f18"
+  },
+  "DiffText": {
+    "fg": "#d1e4ff",
+    "bg": "#07497c",
+    "bold": true
+  },
+  "@comment": {
+    "link": "Comment"
+  },
+  "@string": {
+    "link": "String"
+  },
+  "@number": {
+    "link": "Number"
+  },
+  "@boolean": {
+    "link": "Boolean"
+  },
+  "@variable": {
+    "link": "Identifier"
+  },
+  "@variable.builtin": {
+    "link": "Special"
+  },
+  "@function": {
+    "link": "Function"
+  },
+  "@function.call": {
+    "link": "Function"
+  },
+  "@keyword": {
+    "link": "Keyword"
+  },
+  "@type": {
+    "link": "Type"
+  },
+  "@operator": {
+    "link": "Operator"
+  },
+  "@punctuation": {
+    "link": "Delimiter"
+  },
+  "@constant": {
+    "link": "Constant"
+  },
+  "@markup.heading": {
+    "link": "Title"
+  },
+  "@markup.link": {
+    "link": "Underlined"
+  },
+  "Title": {
+    "fg": "#9fcaff",
+    "bold": true
+  },
+  "Underlined": {
+    "fg": "#9fcaff",
+    "underline": true
+  }
+}
+
+

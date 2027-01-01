@@ -33,7 +33,7 @@ bind("SUPER + ALT + O", "/home/ciel/.config/hypr/launch_workspace2.fish")
 bind("ALT + SPACE", "skwd-wall-v2")
 
 --sklauncher, removed for now
---bind("SUPER + ALT + M", "/usr/lib/jvm/java-21-openjdk/bin/java -jar /home/ciel/.local/share/sklauncher/sklauncher.jar")
+bind("SUPER + ALT + M", "/usr/lib/jvm/java-21-openjdk/bin/java -jar /home/ciel/.local/share/sklauncher/sklauncher.jar")
 
 --kill
 bind("SUPER + D", "hyprctl kill")
@@ -57,16 +57,7 @@ local stop = hl.dsp.exec_cmd("pkill -f '[c]ursor-magnify-loop'")
 
 -- Start when either modifier is pressed second
 hl.bind("SUPER + ALT_L", start, { repeating = false })
---hl.bind("ALT + SUPER_L", start, { repeating = false })
 
 -- Stop when ALT is released
 hl.bind("ALT + ALT_L", stop, { release = true })
-
--- Stop when SUPER is released
---hl.bind("SUPER + SUPER_L", stop, { release = true })
-
--- >>> URIEL:HYPRLAND:KEYBIND:test >>>
--- Name: uriel start
-hl.bind("ALT + 2 + 3", hl.dsp.exec_cmd("uriel start default"))
--- <<< URIEL:HYPRLAND:KEYBIND:test <<<
 

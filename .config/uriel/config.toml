@@ -1,0 +1,31 @@
+# Uriel configuration
+# Paths are fixed user-local paths. Environment-based XDG relocation is not used.
+
+[sources.shell]
+url = "https://github.com/caelestia-dots/shell.git"
+branch = "main"
+
+[sources.dotfiles]
+url = "https://github.com/caelestia-dots/caelestia.git"
+branch = "main"
+
+[sources.cli]
+url = "https://github.com/caelestia-dots/cli.git"
+branch = "main"
+
+[sources.features]
+url = ""
+branch = "main"
+
+[paths]
+upstream = "~/.local/share/uriel/upstream/caelestia"
+workspaces = "~/.local/share/uriel/workspaces"
+features = "~/.local/share/uriel/features"
+builds = "~/.cache/uriel/builds"
+targets = "~/.local/state/uriel/targets"
+
+[workspace]
+default = "default"
+
+[runtime]
+shell_config = "~/.config/quickshell/caelestia"

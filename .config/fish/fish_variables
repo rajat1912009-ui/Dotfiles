@@ -2,5 +2,5 @@
 # VERSION: 3.0
 SETUVAR --export QS_WALLPAPER_DIR:/home/ciel/Pictures/Wallpapers
 SETUVAR --export URIEL_REPO:/home/ciel/Uriel
-SETUVAR __skwd_theme_revision:on\x1e1074\x2e1
+SETUVAR __skwd_theme_revision:on\x1e945\x2e44
 SETUVAR fish_user_paths:/home/ciel/\x2elocal/bin

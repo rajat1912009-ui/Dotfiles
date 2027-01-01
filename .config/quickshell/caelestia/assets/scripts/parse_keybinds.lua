@@ -276,14 +276,14 @@ function hl.dsp.group.toggle()
     }
 end
 
-function hl.dsp.group.lock_active()
+function hl.dsp.group.lock()
     return {
         type = "dispatch",
         dispatcher = "lockactivegroup",
         arg = "toggle",
         action = "lockactivegroup toggle",
         desc = "Lock active group",
-        lua = 'hl.dispatch(hl.dsp.group.lock_active())'
+        lua = 'hl.dispatch(hl.dsp.group.lock())'
     }
 end
 
@@ -679,7 +679,7 @@ for _, b in ipairs(binds) do
                     elseif action_str == "togglegroup" then
                         lua_str = 'hl.dispatch(hl.dsp.group.toggle())'
                     elseif action_str == "lockactivegroup toggle" then
-                        lua_str = 'hl.dispatch(hl.dsp.group.lock_active())'
+                        lua_str = 'hl.dispatch(hl.dsp.group.lock())'
                     elseif action_str == "moveoutofgroup" or action_str == "moveoutofgroup outofgroup" then
                         lua_str = 'hl.dispatch(hl.dsp.window.move({ out_of_group = true }))'
                     elseif action_str == "cyclenext" then
