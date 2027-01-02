@@ -1,4 +1,7 @@
 {
+  "caelestia": {
+    "wallpaperSync": false
+  },
   "components": {
     "wallpaperSelector": {
       "activeLayout": "My layout",
@@ -124,8 +127,17 @@
     "notifyOnWallpaperChange": false,
     "randomRotate": false
   },
+  "lockScreens": {
+    "dms": false,
+    "hyprlock": false,
+    "mode": "follow",
+    "noctalia": false,
+    "sddmImage": "/var/lib/skwd/lockscreens/1000/wallpaper.png",
+    "swaylock": false
+  },
   "matugen": {
     "colorIndex": 1,
+    "contrast": 1,
     "schemeType": "scheme-smart"
   },
   "monitor": "eDP-1",
@@ -380,7 +392,7 @@
     "mode": "dark",
     "policy": "wallpaper",
     "scheme": "expressive",
-    "style": "vibrant",
+    "style": "natural",
     "wallpaperProfiles": [
       {
         "key": "static:games/Hsr/kafka.jpg",
@@ -404,6 +416,12 @@
       },
       {
         "key": "static:wallhaven-qrpj65.jpg"
+      },
+      {
+        "key": "static:wallhaven-qrow67.png"
+      },
+      {
+        "key": "static:wallhaven-1ql1jw.png"
       }
     ]
   },
